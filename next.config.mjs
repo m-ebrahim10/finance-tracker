@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  // pdf-parse uses Node APIs; keep it out of the Next bundler
+  serverExternalPackages: ["pdf-parse"],
 };
 
 export default nextConfig;

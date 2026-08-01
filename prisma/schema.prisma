@@ -1,0 +1,73 @@
+// Prisma schema = the blueprint for your database tables.
+// Each "model" becomes a table. Relations link tables together.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Spending groups like "Going Out", "Groceries"
+model Category {
+  id           String         @id @default(cuid())
+  name         String         @unique
+  color        String         @default("#64748b")
+  isDefault    Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  transactions Transaction[]
+  rules        CategoryRule[]
+}
+
+// One row from a bank statement after you confirm it
+model Transaction {
+  id          String      @id @default(cuid())
+  date        DateTime
+  description String
+  amount      Float
+  // "debit" = money out, "credit" = money in
+  type        String
+  rawText     String?
+  source      String      @default("pdf") // "pdf" | "csv"
+  // How we got the category: rule | ai | manual | none
+  categorizedBy String    @default("none")
+  categoryId  String?
+  category    Category?   @relation(fields: [categoryId], references: [id])
+  importBatchId String?
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// "If description contains Uber → Going Out"
+model CategoryRule {
+  id         String   @id @default(cuid())
+  pattern    String
+  // "contains" (simple) or "regex" (advanced)
+  matchType  String   @default("contains")
+  priority   Int      @default(0)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+  createdAt  DateTime @default(now())
+}
+
+// One uploaded statement file and its review status
+model ImportBatch {
+  id           String        @id @default(cuid())
+  fileName     String
+  source       String        // "pdf" | "csv"
+  status       String        @default("pending") // pending | reviewed | committed
+  parseNotes   String?
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+}
+
+// App-wide settings (single row: id = "default")
+model Settings {
+  id               String @id @default("default")
+  // hybrid | rules | manual
+  classificationMode String @default("hybrid")
+  openaiApiKey     String?
+}

@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Ledger — local finance tracker
 
-## Getting Started
+Import bank statements (PDF or CSV), review rows, categorize into groups like Going Out, and see monthly totals.
 
-First, run the development server:
+## Stack (what you're learning)
+
+- **Next.js** — React framework: pages in `src/app`, APIs in `src/app/api`
+- **Prisma + SQLite** — database schema in `prisma/schema.prisma`, file DB at `prisma/dev.db`
+- **Hybrid categorization** — rules first, optional AI, always editable
+
+## Setup
 
 ```bash
+cd finance-tracker
+npm install
+npm run db:setup
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Mental model
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Upload** → parse PDF/CSV into candidate rows  
+2. **Review** → fix/drop rows, optionally set categories  
+3. **Commit** → save transactions; apply rules (and AI if hybrid + API key)  
+4. **Overview / Transactions** → totals by category for a month  
+5. **Rules / Settings** → teach the app / switch to manual mode  
 
-## Learn More
+## Share with a friend
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Each person runs their own copy. Data stays in their local `prisma/dev.db` — not shared.
